@@ -1210,6 +1210,120 @@ textarea { resize: vertical; width: 100%; }
 .share__opt--tinta.is-active { background: var(--ink); border-color: var(--ink); color: var(--paper); }
 .share__actions { display: flex; justify-content: flex-end; gap: 8px; }
 
+/* ============ Enfoque ============ */
+.focus__lead {
+  margin: 0 0 20px;
+  font-family: var(--font-serif);
+  font-size: 19px;
+  line-height: 1.5;
+  color: var(--ink);
+  max-width: 54ch;
+}
+.focus__lead strong { color: var(--tinta); }
+
+.focus__chart-card { padding: 18px 20px 14px; margin-bottom: 16px; }
+.focus__chart-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin-bottom: 4px;
+}
+.focus__chart-head h2 { font-family: var(--font-serif); font-size: 17px; }
+.focus__chart-head span { font-size: 12px; color: var(--ink-soft); }
+.focus__chart-empty {
+  margin: 10px 0 4px;
+  font-size: 13.5px;
+  color: var(--ink-soft);
+  line-height: 1.5;
+}
+/* la gráfica ya no necesita su propio padding: lo pone la tarjeta */
+.focus__chart-card .week-chart { padding: 12px 0 0; height: 150px; }
+
+.focus__totals { padding: 18px 20px; }
+.focus__totals h2 {
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.09em;
+  color: var(--ink-soft);
+  margin-bottom: 10px;
+}
+.focus__totals ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 24px;
+  font-size: 14px;
+  color: var(--ink-soft);
+}
+.focus__totals strong {
+  font-family: var(--font-serif);
+  font-size: 19px;
+  color: var(--ink);
+  margin-right: 3px;
+}
+
+/* ============ Ajustes (antes «Datos») ============ */
+.settings { margin-bottom: 28px; }
+.settings__title {
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.09em;
+  color: var(--ink-soft);
+  margin-bottom: 10px;
+}
+.data-card h3 { font-family: var(--font-serif); font-size: 18px; margin-bottom: 6px; }
+.data-card__row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 10px;
+}
+.data-card__inline {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  color: var(--ink-soft);
+}
+/* el selector de hora no debe ocupar todo el ancho como los de pendientes */
+.picker--inline { display: inline-block; width: auto; }
+.picker--inline .picker__trigger { width: auto; padding: 8px 12px; }
+
+.hours {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 5px;
+}
+.hours__opt {
+  border: 1px solid var(--line);
+  background: var(--card);
+  border-radius: 7px;
+  padding: 9px 0;
+  font-family: inherit;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink-soft);
+}
+.hours__opt:hover { border-color: var(--tinta); color: var(--tinta); }
+.hours__opt.is-active {
+  background: var(--tinta);
+  border-color: var(--tinta);
+  color: #fff;
+  font-weight: 600;
+}
+
+.settings__foot {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 32px;
+  font-size: 13px;
+  color: var(--ink-soft);
+}
+
 /* ============================================================
    Responsive — todas las media queries al final para que el
    cascade sea predecible y nada viejo pise a lo nuevo.
