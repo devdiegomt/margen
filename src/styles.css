@@ -1206,3 +1206,31 @@ textarea { resize: vertical; width: 100%; }
 .share__opt small { display: block; font-size: 10.5px; opacity: 0.7; }
 
 .form__field .status-picker { margin-top: 4px; }
+
+.pending-form__what {
+  width: 100%;
+  font-size: 15px;
+  padding: 11px 12px;
+}
+
+.pending-form__row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.pending-form__field {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+}
+.pending-form__field input,
+.pending-form__field select {
+  width: 100%;
+  min-width: 0;   /* sin esto, el select se desborda del grid */
+}
+.pending-form__submit { justify-self: end; }

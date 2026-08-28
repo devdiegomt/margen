@@ -34,32 +34,52 @@ export function Pendings() {
         <h1>Pendientes</h1>
       </div>
 
-      <div className="pending-form">
+      <div className="pending-form card">
         <input
+          className="pending-form__what"
           value={content}
           onChange={e => setContent(e.target.value)}
           onKeyDown={e => e.key === 'Enter' && submit()}
-          placeholder="Releer el capítulo 3, buscar la biografía del autor…"
+          placeholder="¿Qué quieres retomar?"
+          aria-label="Pendiente"
         />
-        <input
-          type="date"
-          value={dueAt}
-          onChange={e => setDueAt(e.target.value)}
-          aria-label="Fecha límite (opcional)"
-        />
-        <select value={bookId} onChange={e => setBookId(e.target.value)} aria-label="Asociar a un libro">
-          <option value="">Sin libro</option>
-          {books?.map(b => (
-            <option key={b.id} value={b.id}>{b.title}</option>
-          ))}
-        </select>
-        <button className="btn btn--primary" onClick={submit} disabled={!content.trim()}>
-          Agregar
+
+        <div className="pending-form__row">
+          <label className="pending-form__field">
+            <span>Para cuándo</span>
+            <input
+              type="date"
+              value={dueAt}
+              onChange={e => setDueAt(e.target.value)}
+              aria-label="Fecha límite (opcional)"
+            />
+          </label>
+
+          <label className="pending-form__field">
+            <span>Libro</span>
+            <select value={bookId} onChange={e => setBookId(e.target.value)}>
+              <option value="">Ninguno</option>
+              {books?.map(b => (
+                <option key={b.id} value={b.id}>{b.title}</option>
+              ))}
+            </select>
+          </label>
+        </div>
+
+        <button
+          className="btn btn--primary pending-form__submit"
+          onClick={submit}
+          disabled={!content.trim()}
+        >
+          Agregar pendiente
         </button>
       </div>
 
       {open.length === 0 && done.length === 0 && (
-        <EmptyState title="Nada pendiente" hint="Anota aquí los temas que no quieres olvidar." />
+        <EmptyState
+          title="Nada pendiente"
+          hint="Anota aquí los temas que no quieres olvidar: releer un capítulo, buscar al autor, contrastar una idea."
+        />
       )}
 
       {open.length > 0 && (
