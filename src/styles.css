@@ -1,3 +1,9 @@
+/* ============================================================
+   Margen — hoja de estilos
+   Orden: tokens → shell → nav → temporizador → páginas →
+   componentes → diálogos → responsive (todo al final)
+   ============================================================ */
+
 /* ============ Tokens ============ */
 :root {
   --paper: #fbf9f3;        /* papel */
@@ -174,6 +180,7 @@ textarea { resize: vertical; width: 100%; }
 .pomo-panel__controls { display: grid; gap: 8px; }
 .pomo-panel__controls .btn { width: 100%; padding: 11px 14px; }
 .pomo-panel__cycles { margin: 14px 0 0; font-size: 13px; color: var(--ink-soft); }
+.pomo-panel__note { margin: 10px 0 0; font-size: 12px; color: var(--ink-soft); }
 .pomo-panel__help-toggle {
   margin-top: 14px;
   background: none;
@@ -190,6 +197,60 @@ textarea { resize: vertical; width: 100%; }
 }
 .pomo-panel__help p { margin: 0 0 8px; font-size: 13px; color: var(--ink-soft); line-height: 1.5; }
 .pomo-panel__help p:last-child { margin-bottom: 0; }
+.pomo-panel__help-note {
+  padding-top: 8px;
+  border-top: 1px solid var(--line);
+  font-size: 12.5px;
+}
+
+/* Duraciones: botones, no <select> */
+.pomo-panel__settings {
+  display: grid;
+  gap: 12px;
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+  text-align: left;
+}
+.pomo-set { display: grid; gap: 6px; }
+.pomo-set__label {
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+}
+.pomo-set__opts {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 5px;
+}
+/* el descanso tiene 4 opciones: que no se estiren a lo ancho */
+.pomo-set:nth-of-type(2) .pomo-set__opts { grid-template-columns: repeat(4, 1fr); }
+.pomo-set__opt {
+  border: 1px solid var(--line);
+  background: var(--card);
+  border-radius: 8px;
+  padding: 9px 0;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink-soft);
+}
+.pomo-set__opt:hover { border-color: var(--ink-soft); color: var(--ink); }
+.pomo-set__opt.is-active {
+  background: var(--tinta);
+  border-color: var(--tinta);
+  color: #fff;
+  font-weight: 600;
+}
+.pomo-set__unit {
+  margin: 0;
+  font-size: 11.5px;
+  color: var(--ink-soft);
+  text-align: right;
+}
 
 /* ============ Pestañas inferiores (solo móvil) ============ */
 .tabbar { display: none; }
@@ -213,7 +274,7 @@ textarea { resize: vertical; width: 100%; }
 }
 .back:hover { color: var(--tinta); }
 
-/* ============ Buttons ============ */
+/* ============ Botones ============ */
 .btn {
   border: none;
   border-radius: 8px;
@@ -226,9 +287,26 @@ textarea { resize: vertical; width: 100%; }
 .btn--primary:not(:disabled):hover { background: #2342bd; }
 .btn--ghost { background: transparent; color: var(--ink-soft); }
 .btn--ghost:hover { color: var(--ink); }
-.btn--danger-ghost { background: transparent; color: var(--danger); }
 
-/* ============ Cards / forms ============ */
+/* Contorno: acciones secundarias que deben leerse como botones */
+.btn--outline {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  color: var(--ink);
+  font-weight: 500;
+}
+.btn--outline:hover { border-color: var(--tinta); color: var(--tinta); }
+.btn--danger-outline { color: var(--danger); }
+.btn--danger-outline:hover { border-color: var(--danger); color: var(--danger); background: #fdf4f2; }
+
+/* Sólido destructivo: solo la acción final de un diálogo */
+.btn--danger { background: var(--danger); color: #fff; }
+.btn--danger:not(:disabled):hover { background: #97341f; }
+
+/* ============ Tarjetas y formularios ============ */
 .card {
   background: var(--card);
   border: 1px solid var(--line);
@@ -237,7 +315,155 @@ textarea { resize: vertical; width: 100%; }
 }
 .form { padding: 18px; margin-bottom: 24px; display: grid; gap: 12px; }
 .form__field { display: grid; gap: 5px; font-size: 13px; color: var(--ink-soft); }
+.form__field .status-picker { margin-top: 4px; }
 .form__actions { display: flex; justify-content: flex-end; gap: 8px; }
+
+/* ============ Selectores propios (fecha, libro) ============ */
+.picker { position: relative; }
+.picker__trigger {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  width: 100%;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 10px 12px;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--ink-soft);
+  text-align: left;
+}
+.picker__trigger:hover { border-color: var(--ink-soft); }
+.picker__trigger.has-value { color: var(--ink); }
+.picker__trigger svg { flex-shrink: 0; }
+.picker__label {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.picker__caret { font-size: 10px; opacity: 0.6; }
+
+.popover {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  z-index: 70;
+  width: max(100%, 280px);
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: 0 12px 34px rgba(30, 36, 48, 0.18);
+  padding: 12px;
+}
+
+/* Calendario */
+.cal__quick {
+  display: flex;
+  gap: 5px;
+  margin-bottom: 10px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--line);
+}
+.cal__quick button {
+  flex: 1;
+  border: 1px solid var(--line);
+  background: var(--card);
+  border-radius: 7px;
+  padding: 7px 4px;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--ink-soft);
+}
+.cal__quick button:hover { border-color: var(--tinta); color: var(--tinta); }
+.cal__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 8px;
+}
+.cal__head span {
+  font-family: var(--font-serif);
+  font-size: 15px;
+  font-weight: 600;
+  text-transform: capitalize;
+}
+.cal__head button {
+  background: none;
+  border: none;
+  font-size: 20px;
+  line-height: 1;
+  padding: 0 10px;
+  color: var(--ink-soft);
+}
+.cal__head button:hover { color: var(--tinta); }
+.cal__grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; }
+.cal__dow {
+  text-align: center;
+  font-size: 10.5px;
+  font-weight: 600;
+  color: var(--ink-soft);
+  padding-bottom: 4px;
+}
+.cal__day {
+  aspect-ratio: 1;
+  border: none;
+  background: none;
+  border-radius: 7px;
+  font-family: inherit;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+}
+.cal__day:hover { background: var(--tinta-soft); }
+.cal__day.is-today { font-weight: 700; color: var(--tinta); }
+.cal__day.is-selected { background: var(--tinta); color: #fff; font-weight: 600; }
+.cal__clear {
+  width: 100%;
+  margin-top: 10px;
+  padding-top: 10px;
+  border: none;
+  border-top: 1px solid var(--line);
+  background: none;
+  font-family: inherit;
+  font-size: 12.5px;
+  color: var(--danger);
+}
+
+/* Lista de opciones (selector de libro) */
+.options { list-style: none; margin: 0; padding: 0; max-height: 260px; overflow-y: auto; }
+.options__item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  border: none;
+  background: none;
+  border-radius: 8px;
+  padding: 8px;
+  font-family: inherit;
+  font-size: 14px;
+  color: var(--ink);
+  text-align: left;
+}
+.options__item:hover { background: var(--tinta-soft); }
+.options__item.is-selected { background: var(--tinta-soft); color: var(--tinta); font-weight: 600; }
+.options__cover {
+  width: 28px;
+  height: 42px;
+  object-fit: cover;
+  border-radius: 3px;
+  background: var(--line);
+  flex-shrink: 0;
+}
+.options__cover--empty { display: inline-block; }
+.options__text { display: grid; min-width: 0; }
+.options__text strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.options__text small { color: var(--ink-soft); font-size: 12px; }
 
 /* ============ Onboarding ============ */
 .onboarding {
@@ -345,7 +571,7 @@ textarea { resize: vertical; width: 100%; }
 }
 .daily__source { font-size: 13px; color: var(--ink-soft); }
 
-/* ============ Library ============ */
+/* ============ Biblioteca ============ */
 .library-section { margin-bottom: 32px; }
 .library-section__title {
   font-size: 12px;
@@ -407,7 +633,7 @@ textarea { resize: vertical; width: 100%; }
 .badge--cita { background: #fdf6cf; color: #7a6a10; }
 .badge--reflexion { background: #f3e9f5; color: #7b4a8a; }
 
-/* ============ Rating ============ */
+/* ============ Puntuación ============ */
 .rating { display: flex; gap: 2px; margin-top: 6px; }
 .rating__star {
   background: none;
@@ -421,6 +647,41 @@ textarea { resize: vertical; width: 100%; }
 .rating__star:disabled { cursor: default; }
 .rating__star.is-on { color: var(--marker); text-shadow: 0 0 0 var(--ink); }
 .book-card .rating__star { font-size: 14px; }
+
+/* ============ Selector de estado del libro ============ */
+.status-picker { display: flex; gap: 6px; margin-top: 12px; flex-wrap: wrap; }
+.status-picker__opt {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border: 1px solid var(--line);
+  background: var(--card);
+  border-radius: 99px;
+  padding: 8px 14px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--ink-soft);
+  font-family: inherit;
+}
+.status-picker__opt:hover { border-color: var(--ink-soft); color: var(--ink); }
+.status-picker__opt svg { flex-shrink: 0; }
+.status-picker__opt.is-active { font-weight: 600; }
+/* cada estado con el color que ya usa el lomo de la tarjeta */
+.status-picker__opt--leyendo.is-active {
+  background: var(--tinta);
+  border-color: var(--tinta);
+  color: #fff;
+}
+.status-picker__opt--terminado.is-active {
+  background: var(--marker);
+  border-color: #f0d94e;
+  color: var(--ink);
+}
+.status-picker__opt--pendiente.is-active {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--paper);
+}
 
 /* ============ Recomendaciones ============ */
 .recommend { margin-top: 12px; }
@@ -442,7 +703,7 @@ textarea { resize: vertical; width: 100%; }
 }
 .recommend__add { white-space: nowrap; flex-shrink: 0; }
 
-/* ============ Book detail ============ */
+/* ============ Detalle del libro ============ */
 .book-header {
   display: flex;
   justify-content: space-between;
@@ -474,7 +735,15 @@ textarea { resize: vertical; width: 100%; }
   flex-shrink: 0;
 }
 .book-edit__cover--empty { display: block; }
-.book-edit__cover-actions { display: flex; flex-direction: column; gap: 6px; align-items: flex-start; }
+.book-edit__cover-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  align-items: stretch;
+  flex: 1;
+  min-width: 0;
+}
+.book-edit__cover-actions .btn { width: 100%; justify-content: center; }
 
 /* ============ Autocompletado ============ */
 .form__field--suggest { position: relative; }
@@ -651,8 +920,28 @@ textarea { resize: vertical; width: 100%; }
 .tag-input { max-width: 220px; font-size: 13px; }
 
 /* ============ Pendientes ============ */
-.pending-form { display: flex; gap: 8px; margin-bottom: 22px; flex-wrap: wrap; }
-.pending-form input { flex: 1; min-width: 200px; }
+.pending-form {
+  display: grid;
+  gap: 12px;
+  padding: 16px;
+  margin-bottom: 22px;
+}
+.pending-form__what { width: 100%; font-size: 15px; padding: 11px 12px; }
+.pending-form__row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.pending-form__field {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+}
+.pending-form__field input,
+.pending-form__field select { width: 100%; min-width: 0; }
+.pending-form__submit { justify-self: end; }
+
 .pending-list { list-style: none; margin: 0 0 28px; padding: 0; display: grid; gap: 8px; }
 .pending {
   display: flex;
@@ -784,7 +1073,148 @@ textarea { resize: vertical; width: 100%; }
 .empty__title { font-family: var(--font-serif); font-size: 20px; margin: 0 0 6px; }
 .empty__hint { color: var(--ink-soft); font-size: 14px; margin: 0; }
 
-/* ============ Responsive ============ */
+/* ============ Pantalla de error ============ */
+.error-details { margin-top: 12px; font-size: 13px; color: var(--ink-soft); }
+.error-details summary { cursor: pointer; }
+.error-details pre {
+  margin: 8px 0 0;
+  padding: 10px 12px;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  white-space: pre-wrap;
+  word-break: break-word;
+  font-size: 12px;
+}
+
+/* ============ Diálogo de confirmación ============ */
+.confirm {
+  border: none;
+  border-radius: var(--radius);
+  padding: 0;
+  background: var(--card);
+  box-shadow: 0 20px 50px rgba(30, 36, 48, 0.28);
+  width: min(400px, calc(100vw - 40px));
+  color: var(--ink);
+}
+.confirm::backdrop {
+  background: rgba(30, 36, 48, 0.45);
+  -webkit-backdrop-filter: blur(2px);
+  backdrop-filter: blur(2px);
+}
+.confirm__body { padding: 24px 26px 20px; }
+.confirm__title {
+  font-family: var(--font-serif);
+  font-size: 22px;
+  line-height: 1.25;
+  margin-bottom: 8px;
+}
+.confirm__text {
+  margin: 0 0 20px;
+  font-size: 14.5px;
+  color: var(--ink-soft);
+  line-height: 1.55;
+}
+.confirm__actions { display: flex; justify-content: flex-end; gap: 8px; }
+.confirm__actions .btn { padding: 10px 18px; }
+
+/* ============ Diálogo de compartir ============ */
+.share {
+  border: none;
+  border-radius: var(--radius);
+  padding: 0;
+  background: var(--card);
+  box-shadow: 0 20px 50px rgba(30, 36, 48, 0.28);
+  width: min(420px, calc(100vw - 32px));
+  max-height: calc(100vh - 48px);
+  overflow-y: auto;
+  color: var(--ink);
+}
+.share::backdrop {
+  background: rgba(30, 36, 48, 0.5);
+  -webkit-backdrop-filter: blur(2px);
+  backdrop-filter: blur(2px);
+}
+.share__body { padding: 22px 24px 20px; }
+.share__close {
+  position: absolute;
+  top: 8px;
+  right: 12px;
+  background: none;
+  border: none;
+  font-size: 22px;
+  line-height: 1;
+  color: var(--ink-soft);
+}
+.share__title { font-family: var(--font-serif); font-size: 21px; margin-bottom: 14px; }
+
+/* Vista previa con alto explícito por formato.
+   Nada de `aspect-ratio` + `max-height` a la vez: el `max-height: 100%` de la
+   imagen se resolvía contra el alto SIN recortar y la firma quedaba fuera. */
+.share__preview {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  overflow: hidden;
+  margin-bottom: 14px;
+  padding: 8px;
+  width: 100%;
+}
+.share__preview--feed { height: 42vh; }
+.share__preview--square { height: 34vh; }
+.share__preview--story { height: 46vh; }
+.share__preview img {
+  max-width: 100%;
+  max-height: 100%;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+  display: block;
+  border-radius: 4px;
+}
+.share__loading { font-size: 13px; color: var(--ink-soft); }
+
+/* Aviso contextual: solo aparece en formato 4:5 */
+.share__hint {
+  margin: 0 0 14px;
+  padding: 9px 12px;
+  background: #fdf6cf;
+  border-left: 3px solid var(--marker);
+  border-radius: 6px;
+  font-size: 12.5px;
+  line-height: 1.45;
+  color: #6b5c14;
+}
+
+.share__controls { display: grid; gap: 10px; margin-bottom: 18px; }
+.share__group { display: flex; gap: 6px; }
+.share__opt {
+  flex: 1;
+  border: 1px solid var(--line);
+  background: var(--card);
+  border-radius: 8px;
+  padding: 8px 4px;
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--ink-soft);
+}
+.share__opt small { display: block; font-size: 10.5px; opacity: 0.7; }
+.share__opt.is-active {
+  border-color: var(--tinta);
+  color: var(--tinta);
+  background: var(--tinta-soft);
+}
+.share__opt--tinta.is-active { background: var(--ink); border-color: var(--ink); color: var(--paper); }
+.share__actions { display: flex; justify-content: flex-end; gap: 8px; }
+
+/* ============================================================
+   Responsive — todas las media queries al final para que el
+   cascade sea predecible y nada viejo pise a lo nuevo.
+   ============================================================ */
+
 @media (max-width: 700px) {
   .nav__links { display: none; }          /* los enlaces bajan a las pestañas */
   .nav { padding: 10px 16px; }
@@ -818,122 +1248,37 @@ textarea { resize: vertical; width: 100%; }
   .tabbar__item.active svg { stroke-width: 2.2; }
 
   .shell__main { padding-bottom: 92px; }  /* que las pestañas no tapen el contenido */
+
+  /* Solo iOS: Safari descoloca lo `fixed` al subir el teclado.
+     La clase la añade useKeyboardOpen, que en Android no hace nada. */
+  body.keyboard-open .tabbar { display: none; }
+  body.keyboard-open .shell__main { padding-bottom: 24px; }
 }
 
 @media (max-width: 560px) {
   .page__header h1 { font-size: 24px; }
   .book-header__title { font-size: 26px; }
   .book-grid { grid-template-columns: 1fr; }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .book-card,
-  .daily { transition: none; }
-  .sync-dot { animation: none; opacity: 0.7; }
-  .pomo-trigger .pomo__dot { animation: none; }
-}
-
-/* ============ Botones con contorno (acciones secundarias) ============ */
-.btn--outline {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  background: var(--card);
-  border: 1px solid var(--line);
-  color: var(--ink);
-  font-weight: 500;
-}
-.btn--outline:hover { border-color: var(--tinta); color: var(--tinta); }
-.btn--danger-outline { color: var(--danger); }
-.btn--danger-outline:hover { border-color: var(--danger); color: var(--danger); background: #fdf4f2; }
-
-/* En móvil, que las tres acciones del libro quepan sin apretarse */
-@media (max-width: 560px) {
   .book-header__actions { width: 100%; }
   .book-header__actions .btn { flex: 1 1 auto; justify-content: center; }
-  .book-header__actions select { flex: 1 1 100%; }
 }
-
-/* ============ Pantalla de error ============ */
-.error-details { margin-top: 12px; font-size: 13px; color: var(--ink-soft); }
-.error-details summary { cursor: pointer; }
-.error-details pre {
-  margin: 8px 0 0;
-  padding: 10px 12px;
-  background: var(--paper);
-  border: 1px solid var(--line);
-  border-radius: 8px;
-  white-space: pre-wrap;
-  word-break: break-word;
-  font-size: 12px;
-}
-
-/* ============ Teclado abierto (iOS) ============ */
-/* Safari descoloca los elementos `position: fixed` cuando sube el teclado:
-   mientras haya un campo enfocado, ocultamos la barra de pestañas. */
-@media (max-width: 700px) {
-  body.keyboard-open .tabbar { display: none; }
-  body.keyboard-open .shell__main { padding-bottom: 24px; }
-}
-
-/* Botones de portada: mismo peso visual que Editar / Descargar notas,
-   ocupando todo el ancho disponible junto a la miniatura. */
-.book-edit__cover-actions {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  align-items: stretch;   /* antes flex-start: por eso se veían encogidos */
-  flex: 1;
-  min-width: 0;
-}
-.book-edit__cover-actions .btn {
-  width: 100%;
-  justify-content: center;
-}
-
-/* ============ Diálogo de confirmación ============ */
-.confirm {
-  border: none;
-  border-radius: var(--radius);
-  padding: 0;
-  background: var(--card);
-  box-shadow: 0 20px 50px rgba(30, 36, 48, 0.28);
-  width: min(400px, calc(100vw - 40px));
-  color: var(--ink);
-}
-.confirm::backdrop {
-  background: rgba(30, 36, 48, 0.45);
-  -webkit-backdrop-filter: blur(2px);
-  backdrop-filter: blur(2px);
-}
-.confirm__body { padding: 24px 26px 20px; }
-.confirm__title {
-  font-family: var(--font-serif);
-  font-size: 22px;
-  line-height: 1.25;
-  margin-bottom: 8px;
-}
-.confirm__text {
-  margin: 0 0 20px;
-  font-size: 14.5px;
-  color: var(--ink-soft);
-  line-height: 1.55;
-}
-.confirm__actions {
-  display: flex;
-  justify-content: flex-end;
-  gap: 8px;
-}
-.confirm__actions .btn { padding: 10px 18px; }
-
-/* Botón destructivo sólido: solo para la acción final del diálogo */
-.btn--danger { background: var(--danger); color: #fff; }
-.btn--danger:not(:disabled):hover { background: #97341f; }
 
 @media (max-width: 480px) {
-  /* en móvil, apilados y a lo ancho: objetivo táctil cómodo */
   .confirm__actions { flex-direction: column-reverse; }
   .confirm__actions .btn { width: 100%; }
+
+  .share__preview--feed { height: 38vh; }
+  .share__preview--square { height: 30vh; }
+  .share__preview--story { height: 42vh; }
+  .share__actions .btn { flex: 1; justify-content: center; }
+
+  .status-picker { width: 100%; }
+  .status-picker__opt { flex: 1; justify-content: center; padding: 9px 8px; }
+
+  .pending-form__row { grid-template-columns: 1fr; }
+  .pending-form__submit { justify-self: stretch; }
+
+  .popover { left: 0; right: 0; width: auto; }
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -944,293 +1289,9 @@ textarea { resize: vertical; width: 100%; }
   }
 }
 
-/* Ajustes de duración dentro del panel del temporizador */
-.pomo-panel__settings {
-  display: flex;
-  gap: 10px;
-  margin-top: 16px;
-  padding-top: 14px;
-  border-top: 1px solid var(--line);
+@media (prefers-reduced-motion: reduce) {
+  .book-card,
+  .daily { transition: none; }
+  .sync-dot { animation: none; opacity: 0.7; }
+  .pomo-trigger .pomo__dot { animation: none; }
 }
-.pomo-panel__settings label {
-  flex: 1;
-  display: grid;
-  gap: 4px;
-  font-size: 12px;
-  color: var(--ink-soft);
-  text-align: left;
-}
-.pomo-panel__settings select { width: 100%; }
-.pomo-panel__note {
-  margin: 10px 0 0;
-  font-size: 12px;
-  color: var(--ink-soft);
-}
-
-/* ============ Diálogo de compartir ============ */
-.share {
-  border: none;
-  border-radius: var(--radius);
-  padding: 0;
-  background: var(--card);
-  box-shadow: 0 20px 50px rgba(30, 36, 48, 0.28);
-  width: min(420px, calc(100vw - 32px));
-  max-height: calc(100vh - 48px);
-  color: var(--ink);
-}
-.share::backdrop {
-  background: rgba(30, 36, 48, 0.5);
-  -webkit-backdrop-filter: blur(2px);
-  backdrop-filter: blur(2px);
-}
-.share__body { padding: 22px 24px 20px; }
-.share__close {
-  position: absolute;
-  top: 8px;
-  right: 12px;
-  background: none;
-  border: none;
-  font-size: 22px;
-  line-height: 1;
-  color: var(--ink-soft);
-}
-.share__title {
-  font-family: var(--font-serif);
-  font-size: 21px;
-  margin-bottom: 14px;
-}
-
-/* La vista previa respeta la proporción real de la imagen:
-   antes el alto fijo recortaba el formato Historia. */
-.share__preview {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: var(--paper);
-  border: 1px solid var(--line);
-  border-radius: 8px;
-  overflow: hidden;
-  margin-bottom: 14px;
-  padding: 8px;
-  width: 100%;
-}
-.share__preview--feed { height: 42vh; }
-.share__preview--square { height: 34vh; }
-.share__preview--story { height: 46vh; }
-
-/* Alto máximo para que el diálogo quepa en pantalla y no haya que hacer scroll
-   hasta los botones. La imagen se ajusta dentro sin recortarse. */
-.share__preview {
-  max-height: 46vh;
-  width: 100%;
-}
-.share__preview img {
-  max-width: 100%;
-  max-height: 100%;
-  width: auto;
-  height: auto;
-  object-fit: contain;
-  display: block;
-  border-radius: 4px;
-}
-
-/* El diálogo puede desplazarse si el contenido no cabe */
-.share {
-  overflow-y: auto;
-}
-
-@media (max-width: 480px) {
-  .share__preview { max-height: 40vh; }
-}
-
-.share__loading { font-size: 13px; color: var(--ink-soft); }
-
-.share__controls { display: grid; gap: 10px; margin-bottom: 18px; }
-.share__group { display: flex; gap: 6px; }
-.share__opt {
-  flex: 1;
-  border: 1px solid var(--line);
-  background: var(--card);
-  border-radius: 8px;
-  padding: 9px 8px;
-  font-size: 13px;
-  font-weight: 500;
-  color: var(--ink-soft);
-}
-.share__opt small { display: block; font-size: 11px; opacity: 0.7; }
-.share__opt.is-active {
-  border-color: var(--tinta);
-  color: var(--tinta);
-  background: var(--tinta-soft);
-}
-/* pistas de color en los temas */
-.share__opt--tinta.is-active { background: var(--ink); border-color: var(--ink); color: var(--paper); }
-
-.share__check {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font-size: 13.5px;
-  color: var(--ink-soft);
-  cursor: pointer;
-}
-.share__check input { accent-color: var(--tinta); width: 16px; height: 16px; }
-
-.share__actions { display: flex; justify-content: flex-end; gap: 8px; }
-
-@media (max-width: 480px) {
-  .share__preview--feed { height: 38vh; }
-  .share__preview--square { height: 30vh; }
-  .share__preview--story { height: 42vh; }
-}
-
-/* ============ Selector de estado del libro ============ */
-.status-picker {
-  display: flex;
-  gap: 6px;
-  margin-top: 12px;
-  flex-wrap: wrap;
-}
-.status-picker__opt {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  border: 1px solid var(--line);
-  background: var(--card);
-  border-radius: 99px;
-  padding: 8px 14px;
-  font-size: 13px;
-  font-weight: 500;
-  color: var(--ink-soft);
-  font-family: inherit;
-}
-.status-picker__opt:hover { border-color: var(--ink-soft); color: var(--ink); }
-.status-picker__opt svg { flex-shrink: 0; }
-
-/* Activo: cada estado con el color que ya usa el lomo de la tarjeta */
-.status-picker__opt.is-active { font-weight: 600; }
-.status-picker__opt--leyendo.is-active {
-  background: var(--tinta);
-  border-color: var(--tinta);
-  color: #fff;
-}
-.status-picker__opt--terminado.is-active {
-  background: var(--marker);
-  border-color: #f0d94e;
-  color: var(--ink);
-}
-.status-picker__opt--pendiente.is-active {
-  background: var(--ink);
-  border-color: var(--ink);
-  color: var(--paper);
-}
-
-@media (max-width: 480px) {
-  .status-picker { width: 100%; }
-  .status-picker__opt { flex: 1; justify-content: center; padding: 9px 8px; }
-}
-
-/* Nota al pie dentro de la ayuda del temporizador */
-.pomo-panel__help-note {
-  padding-top: 8px;
-  border-top: 1px solid var(--line);
-  font-size: 12.5px;
-}
-
-.pomo-panel__settings {
-  display: grid;
-  gap: 12px;
-  margin-top: 16px;
-  padding-top: 14px;
-  border-top: 1px solid var(--line);
-  text-align: left;
-}
-
-.pomo-set { display: grid; gap: 6px; }
-.pomo-set__label {
-  font-size: 12px;
-  font-weight: 600;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  color: var(--ink-soft);
-}
-.pomo-set__opts {
-  display: grid;
-  grid-template-columns: repeat(6, 1fr);
-  gap: 5px;
-}
-/* el descanso tiene 4 opciones: que no se estiren a lo ancho */
-.pomo-set:nth-of-type(2) .pomo-set__opts { grid-template-columns: repeat(4, 1fr); }
-
-.pomo-set__opt {
-  border: 1px solid var(--line);
-  background: var(--card);
-  border-radius: 8px;
-  padding: 9px 0;
-  font-family: inherit;
-  font-size: 13px;
-  font-weight: 500;
-  font-variant-numeric: tabular-nums;
-  color: var(--ink-soft);
-}
-.pomo-set__opt:hover { border-color: var(--ink-soft); color: var(--ink); }
-.pomo-set__opt.is-active {
-  background: var(--tinta);
-  border-color: var(--tinta);
-  color: #fff;
-  font-weight: 600;
-}
-.pomo-set__unit {
-  margin: 0;
-  font-size: 11.5px;
-  color: var(--ink-soft);
-  text-align: right;
-}
-
-.share__preview--square { aspect-ratio: 1 / 1; }
-
-/* Aviso contextual bajo la vista previa */
-.share__hint {
-  margin: -6px 0 14px;
-  padding: 9px 12px;
-  background: #fdf6cf;
-  border-left: 3px solid var(--marker);
-  border-radius: 6px;
-  font-size: 12.5px;
-  line-height: 1.45;
-  color: #6b5c14;
-}
-
-/* Tres formatos: que quepan sin apretarse */
-.share__group .share__opt { padding: 8px 4px; font-size: 12.5px; }
-.share__opt small { display: block; font-size: 10.5px; opacity: 0.7; }
-
-.form__field .status-picker { margin-top: 4px; }
-
-.pending-form__what {
-  width: 100%;
-  font-size: 15px;
-  padding: 11px 12px;
-}
-
-.pending-form__row {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 10px;
-}
-.pending-form__field {
-  display: grid;
-  gap: 4px;
-  min-width: 0;
-  font-size: 12px;
-  font-weight: 600;
-  letter-spacing: 0.03em;
-  text-transform: uppercase;
-  color: var(--ink-soft);
-}
-.pending-form__field input,
-.pending-form__field select {
-  width: 100%;
-  min-width: 0;   /* sin esto, el select se desborda del grid */
-}
-.pending-form__submit { justify-self: end; }

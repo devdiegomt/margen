@@ -3,6 +3,8 @@ import { usePendings } from '../hooks/usePendings';
 import { useBooks } from '../hooks/useBooks';
 import { PendingItem } from '../components/pendings/PendingItem';
 import { EmptyState } from '../components/ui/EmptyState';
+import { DatePicker } from '../components/ui/DatePicker';
+import { BookSelect } from '../components/ui/BookSelect';
 
 export function Pendings() {
   const { pendings, addPending, togglePending, deletePending } = usePendings();
@@ -45,25 +47,15 @@ export function Pendings() {
         />
 
         <div className="pending-form__row">
-          <label className="pending-form__field">
+          <div className="pending-form__field">
             <span>Para cuándo</span>
-            <input
-              type="date"
-              value={dueAt}
-              onChange={e => setDueAt(e.target.value)}
-              aria-label="Fecha límite (opcional)"
-            />
-          </label>
+            <DatePicker value={dueAt} onChange={setDueAt} />
+          </div>
 
-          <label className="pending-form__field">
+          <div className="pending-form__field">
             <span>Libro</span>
-            <select value={bookId} onChange={e => setBookId(e.target.value)}>
-              <option value="">Ninguno</option>
-              {books?.map(b => (
-                <option key={b.id} value={b.id}>{b.title}</option>
-              ))}
-            </select>
-          </label>
+            <BookSelect books={books ?? []} value={bookId} onChange={setBookId} />
+          </div>
         </div>
 
         <button
