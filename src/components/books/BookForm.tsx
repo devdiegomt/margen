@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import type { BookStatus } from '../../db/types';
 import { searchBooks, type BookSuggestion } from '../../lib/books-api';
+import { StatusPicker } from './StatusPicker';
 
 interface Props {
   onSubmit: (data: {
@@ -22,7 +23,7 @@ export function BookForm({ onSubmit, onCancel }: Props) {
   const [searching, setSearching] = useState(false);
   const debounceRef = useRef<number>();
 
-  // Autocompletado con debounce; si el usuario ya eligió, no volvemos a buscar
+  // Autocompletado con debounce; si ya eligió una sugerencia, no volvemos a buscar
   useEffect(() => {
     if (picked || title.trim().length < 3) {
       setSuggestions([]);
@@ -83,9 +84,7 @@ export function BookForm({ onSubmit, onCancel }: Props) {
                   )}
                   <span className="suggest__text">
                     <strong>{s.title}</strong>
-                    <small>
-                      {[s.author, s.year].filter(Boolean).join(' · ')}
-                    </small>
+                    <small>{[s.author, s.year].filter(Boolean).join(' · ')}</small>
                   </span>
                 </button>
               </li>
@@ -93,6 +92,7 @@ export function BookForm({ onSubmit, onCancel }: Props) {
           </ul>
         )}
       </label>
+
       <label className="form__field">
         <span>Autor</span>
         <input
@@ -102,14 +102,12 @@ export function BookForm({ onSubmit, onCancel }: Props) {
           placeholder="Se completa solo al elegir una sugerencia"
         />
       </label>
-      <label className="form__field">
+
+      <div className="form__field">
         <span>Estado</span>
-        <select value={status} onChange={e => setStatus(e.target.value as BookStatus)}>
-          <option value="leyendo">Leyendo</option>
-          <option value="pendiente">Pendiente</option>
-          <option value="terminado">Terminado</option>
-        </select>
-      </label>
+        <StatusPicker value={status} onChange={setStatus} />
+      </div>
+
       <div className="form__actions">
         <button className="btn btn--ghost" onClick={onCancel}>Cancelar</button>
         <button className="btn btn--primary" onClick={submit} disabled={!title.trim()}>
