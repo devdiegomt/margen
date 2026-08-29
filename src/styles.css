@@ -1493,6 +1493,129 @@ textarea { resize: vertical; width: 100%; }
 }
 .library__toggle:hover { border-color: var(--tinta); color: var(--tinta); }
 
+/* ===== Pegar al final de src/styles.css, ANTES de las media queries =====
+
+   El tema oscuro no invierte colores: traduce el sistema de Margen.
+   El papel se vuelve tinta, el resaltador baja de intensidad para no cegar
+   sobre fondo oscuro, y el acento azul se aclara para mantener contraste. */
+
+:root[data-theme='oscuro'] {
+  --paper: #161b24;        /* la "hoja" de noche */
+  --ink: #eceef2;          /* el texto pasa a ser lo claro */
+  --ink-soft: #99a1b0;
+  --line: #2c3440;
+  --tinta: #8aa2ff;        /* acento aclarado: sobre oscuro necesita más luz */
+  --tinta-soft: #232c3d;
+  --marker: #ffe977;       /* el resaltador se mantiene: es la marca */
+  --card: #1d232e;
+  --danger: #e08b7a;
+
+  --shadow: 0 1px 2px rgba(0, 0, 0, 0.4), 0 4px 14px rgba(0, 0, 0, 0.3);
+}
+
+/* --- Ajustes puntuales donde el color estaba escrito a mano --- */
+
+:root[data-theme='oscuro'] .badge--pendiente { background: #262e3b; color: var(--ink-soft); }
+:root[data-theme='oscuro'] .badge--terminado,
+:root[data-theme='oscuro'] .badge--cita { background: #3a3320; color: #f0d98a; }
+:root[data-theme='oscuro'] .badge--reflexion { background: #33283a; color: #d2a9de; }
+
+:root[data-theme='oscuro'] .note--reflexion { background: #20202c; }
+:root[data-theme='oscuro'] .pending__due--proximo { background: #262e3b; color: var(--ink-soft); }
+:root[data-theme='oscuro'] .pending__due--vencido { background: #3b2622; color: #e8a294; }
+:root[data-theme='oscuro'] .data-card__msg--ok { color: #6fc294; }
+
+:root[data-theme='oscuro'] .pomo-trigger--descanso { background: #1b2b23; border-color: #2f4a3a; }
+:root[data-theme='oscuro'] .btn--primary:not(:disabled):hover { background: #9db1ff; }
+:root[data-theme='oscuro'] .btn--primary { color: #131822; }  /* texto oscuro sobre acento claro */
+:root[data-theme='oscuro'] .btn--danger { color: #131822; }
+:root[data-theme='oscuro'] .btn--danger-outline:hover { background: #2c1f1c; }
+:root[data-theme='oscuro'] .share__opt.is-active { color: var(--tinta); }
+:root[data-theme='oscuro'] .share__opt--tinta.is-active { background: #000; border-color: #000; color: #eceef2; }
+:root[data-theme='oscuro'] .share__hint { background: #302a15; color: #e6d79a; }
+:root[data-theme='oscuro'] .status-picker__opt--leyendo.is-active,
+:root[data-theme='oscuro'] .cal__day.is-selected,
+:root[data-theme='oscuro'] .pomo-set__opt.is-active,
+:root[data-theme='oscuro'] .hours__opt.is-active,
+:root[data-theme='oscuro'] .tag--btn.is-active { color: #131822; }
+:root[data-theme='oscuro'] .status-picker__opt--pendiente.is-active {
+  background: #eceef2;
+  border-color: #eceef2;
+  color: #161b24;
+}
+:root[data-theme='oscuro'] .status-picker__opt--terminado.is-active { color: #2a2410; }
+:root[data-theme='oscuro'] .editor__type.is-active {
+  background: #eceef2;
+  border-color: #eceef2;
+  color: #161b24;
+}
+:root[data-theme='oscuro'] .confirm::backdrop,
+:root[data-theme='oscuro'] .share::backdrop { background: rgba(0, 0, 0, 0.62); }
+
+/* El resaltador sobre texto claro tapa la letra: en oscuro subrayamos,
+   igual que hacemos en la imagen compartida con tema Tinta. */
+:root[data-theme='oscuro'] .note__quote mark,
+:root[data-theme='oscuro'] .daily__text mark {
+  background: linear-gradient(
+    transparent 88%,
+    var(--marker) 88%,
+    var(--marker) 96%,
+    transparent 96%
+  );
+  color: var(--ink);
+}
+:root[data-theme='oscuro'] .editor__quote {
+  background: linear-gradient(
+    transparent 82%,
+    var(--marker) 82%,
+    var(--marker) 90%,
+    transparent 90%
+  );
+  background-size: 100% 1.6em;
+}
+
+/* Las portadas de Open Library son claras: bajarles un punto el brillo
+   evita que salten sobre el fondo oscuro. */
+:root[data-theme='oscuro'] .shelf-card__cover img,
+:root[data-theme='oscuro'] .book-card__cover,
+:root[data-theme='oscuro'] .book-header__cover,
+:root[data-theme='oscuro'] .suggest__cover,
+:root[data-theme='oscuro'] .options__cover { filter: brightness(0.92); }
+
+:root[data-theme='oscuro'] .shelf-card__fallback {
+  background: #1a2029;
+  border-left-color: var(--line);
+}
+
+/* ============ Selector de tema ============ */
+.theme-opts { display: flex; gap: 8px; flex-wrap: wrap; }
+.theme-opt {
+  flex: 1;
+  min-width: 96px;
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  border: 1px solid var(--line);
+  background: var(--card);
+  border-radius: var(--radius);
+  padding: 12px 8px;
+  font-family: inherit;
+  color: var(--ink-soft);
+}
+.theme-opt:hover { border-color: var(--ink-soft); }
+.theme-opt.is-active { border-color: var(--tinta); color: var(--tinta); }
+.theme-opt__label { font-size: 13.5px; font-weight: 600; }
+.theme-opt small { font-size: 11px; opacity: 0.8; }
+.theme-opt__swatch {
+  width: 34px;
+  height: 24px;
+  border-radius: 5px;
+  border: 1px solid var(--line);
+}
+.theme-opt--claro .theme-opt__swatch { background: linear-gradient(135deg, #fbf9f3 60%, #ffe977 60%); }
+.theme-opt--oscuro .theme-opt__swatch { background: linear-gradient(135deg, #161b24 60%, #ffe977 60%); }
+.theme-opt--auto .theme-opt__swatch { background: linear-gradient(135deg, #fbf9f3 50%, #161b24 50%); }
+
 /* ============================================================
    Responsive — todas las media queries al final para que el
    cascade sea predecible y nada viejo pise a lo nuevo.
