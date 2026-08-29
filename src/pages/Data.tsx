@@ -3,6 +3,7 @@ import { exportJSON, importJSON, download } from '../lib/exporter';
 import { AccountCard } from '../components/account/AccountCard';
 import { NotificationsCard } from '../components/account/NotificationsCard';
 import { FeedbackCard } from '../components/ui/FeedbackCard';
+import { ThemeCard } from '../components/ui/ThemeCard';
 
 export function Data() {
   const fileRef = useRef<HTMLInputElement>(null);
@@ -34,6 +35,11 @@ export function Data() {
       <div className="page__header"><h1>Ajustes</h1></div>
 
       <FeedbackCard />
+
+      <section className="settings">
+  <h2 className="settings__title">Apariencia</h2>
+  <ThemeCard />
+</section>
 
       <section className="settings">
         <h2 className="settings__title">Cuenta y sincronización</h2>
