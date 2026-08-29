@@ -22,17 +22,21 @@ export function RecommendCard() {
   };
 
   const addToQueue = async (r: Recommendation) => {
-    await addBook({ title: r.title, author: r.author, status: 'pendiente' });
+    await addBook({
+      title: r.title,
+      author: r.author,
+      status: 'pendiente',
+      coverUrl: r.coverUrl,
+      year: r.year,
+    });
     setAdded(prev => new Set(prev).add(r.title));
   };
 
   return (
     <section className="card data-card recommend">
       <h2>¿Qué leer después?</h2>
-      <p>
-        Según tus libros, puntuaciones y tags — sin enviar el contenido de tus notas.
-      </p>
-      <div className="data-card__actions">
+      <p>Según tus libros, puntuaciones y tags — sin enviar el contenido de tus notas.</p>
+      <div className="data-card__row">
         <button className="btn btn--primary" onClick={ask} disabled={loading}>
           {loading ? 'Pensando…' : recs ? 'Otras recomendaciones' : 'Recomiéndame'}
         </button>
@@ -41,21 +45,33 @@ export function RecommendCard() {
       {error && <p className="data-card__msg data-card__msg--error">{error}</p>}
 
       {recs && (
-        <ul className="recommend__list">
+        <ul className="rec-list">
           {recs.map(r => (
-            <li key={r.title} className="recommend__item">
-              <div className="recommend__text">
-                <strong>{r.title}</strong>
-                {r.author && <span className="recommend__author"> — {r.author}</span>}
-                {r.reason && <p className="recommend__reason">{r.reason}</p>}
+            <li key={r.title} className="rec">
+              <div className="rec__cover">
+                {r.coverUrl ? (
+                  <img src={r.coverUrl} alt="" loading="lazy" />
+                ) : (
+                  <span className="rec__fallback">{r.title}</span>
+                )}
               </div>
-              <button
-                className="btn btn--ghost recommend__add"
-                onClick={() => addToQueue(r)}
-                disabled={added.has(r.title)}
-              >
-                {added.has(r.title) ? 'En la fila ✓' : '+ A la fila'}
-              </button>
+
+              <div className="rec__body">
+                <p className="rec__title">{r.title}</p>
+                {(r.author || r.year) && (
+                  <p className="rec__author">
+                    {[r.author, r.year].filter(Boolean).join(' · ')}
+                  </p>
+                )}
+                {r.reason && <p className="rec__reason">{r.reason}</p>}
+                <button
+                  className="btn btn--outline rec__add"
+                  onClick={() => addToQueue(r)}
+                  disabled={added.has(r.title)}
+                >
+                  {added.has(r.title) ? 'En la fila ✓' : '+ A la fila'}
+                </button>
+              </div>
             </li>
           ))}
         </ul>

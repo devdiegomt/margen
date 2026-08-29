@@ -685,23 +685,66 @@ textarea { resize: vertical; width: 100%; }
 
 /* ============ Recomendaciones ============ */
 .recommend { margin-top: 12px; }
-.recommend__list { list-style: none; margin: 14px 0 0; padding: 0; display: grid; gap: 12px; }
-.recommend__item {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 12px;
-  border-top: 1px solid var(--line);
-  padding-top: 12px;
+.rec-list {
+  list-style: none;
+  margin: 14px 0 0;
+  padding: 0;
+  display: grid;
+  gap: 14px;
 }
-.recommend__author { color: var(--ink-soft); }
-.recommend__reason {
-  margin: 4px 0 0;
+.rec {
+  display: flex;
+  gap: 14px;
+  align-items: flex-start;
+  border-top: 1px solid var(--line);
+  padding-top: 14px;
+}
+
+.rec__cover {
+  flex: 0 0 auto;
+  width: 62px;
+  height: 93px;               /* proporción 2:3, igual que los estantes */
+  border-radius: 5px;
+  overflow: hidden;
+  background: var(--card);
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow);
+  display: grid;
+  place-items: center;
+}
+.rec__cover img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.rec__fallback {
+  padding: 8px 7px;
+  font-family: var(--font-serif);
+  font-size: 11px;
+  line-height: 1.25;
+  color: var(--ink-soft);
+  background: var(--paper);
+  width: 100%;
+  height: 100%;
+  display: -webkit-box;
+  -webkit-line-clamp: 5;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.rec__body { flex: 1; min-width: 0; }
+.rec__title {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: 17px;
+  line-height: 1.25;
+  font-weight: 600;
+}
+.rec__author { margin: 2px 0 0; font-size: 13px; color: var(--ink-soft); }
+.rec__reason {
+  margin: 7px 0 10px;
   font-size: 13.5px;
+  line-height: 1.5;
   color: var(--ink-soft);
   font-style: italic;
 }
-.recommend__add { white-space: nowrap; flex-shrink: 0; }
+.rec__add { padding: 7px 14px; font-size: 13px; }
 
 /* ============ Detalle del libro ============ */
 .book-header {
