@@ -35,7 +35,7 @@ export function RecommendCard() {
   return (
     <section className="card data-card recommend">
       <h2>¿Qué leer después?</h2>
-      <p>Según tus libros, puntuaciones y tags — sin enviar el contenido de tus notas.</p>
+      <p>Según tus libros, puntuaciones y tags (sin enviar el contenido de tus notas).</p>
       <div className="data-card__row">
         <button className="btn btn--primary" onClick={ask} disabled={loading}>
           {loading ? 'Pensando…' : recs ? 'Otras recomendaciones' : 'Recomiéndame'}
