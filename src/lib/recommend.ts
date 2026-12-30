@@ -1,3 +1,4 @@
+import { FunctionsHttpError } from '@supabase/supabase-js';
 import { db } from '../db/db';
 import { supabase } from './supabase';
 import { searchBooks } from './books-api';
@@ -73,7 +74,12 @@ export async function getRecommendations(): Promise<Recommendation[]> {
   }
 
   const { data, error } = await supabase.functions.invoke('recommend', { body: { profile } });
-  if (error) throw new Error(`No se pudo obtener recomendaciones: ${error.message}`);
+  if (error) {
+    // La función explica el motivo (p. ej. límite diario) en el cuerpo de la respuesta
+    const detail =
+      error instanceof FunctionsHttpError ? await error.context.json().catch(() => null) : null;
+    throw new Error(detail?.error ?? 'No se pudieron obtener recomendaciones. Intenta de nuevo.');
+  }
   if (data?.error) throw new Error(data.error);
 
   const recs = (data?.recommendations ?? []) as Recommendation[];

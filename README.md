@@ -70,6 +70,7 @@ supabase/
 ```bash
 npm install
 npm run dev
+npm test        # pruebas de sincronización y respaldo
 ```
 
 Sin variables de entorno la app arranca en modo 100% local — Vite elimina el cliente de
@@ -84,6 +85,7 @@ Copia `.env.example` a `.env.local` (o configúralas en Vercel → Environment V
 | `VITE_SUPABASE_URL` | Proyecto de Supabase (Settings → Data API) |
 | `VITE_SUPABASE_ANON_KEY` | Publishable key (Settings → API Keys) |
 | `VITE_VAPID_PUBLIC_KEY` | Clave pública de push. Sin ella, la sección de notificaciones se oculta |
+| `VITE_BUY_URL_TEMPLATE` | Enlace de compra de afiliado, con `{q}` donde va la búsqueda. Sin ella no se muestra |
 
 > Vite lee las variables **en build**: tras cambiarlas en Vercel hay que redesplegar.
 
@@ -104,6 +106,7 @@ npx supabase functions deploy send-daily-quote --no-verify-jwt --project-ref TU_
 | Secreto | Función |
 |---|---|
 | `GROQ_API_KEY` | `recommend` |
+| `RECOMMEND_DAILY_LIMIT` (opcional, 10 por defecto) | `recommend` |
 | `VAPID_KEYS` (JWK), `VAPID_SUBJECT`, `CRON_SECRET` | `send-daily-quote` |
 
 5. Programar un cron horario que haga POST a `send-daily-quote` con la cabecera

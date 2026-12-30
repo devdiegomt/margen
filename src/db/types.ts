@@ -51,6 +51,12 @@ export interface Session {
 
 export interface Meta {
   key: string;
-  lastPulledAt: string;
+  lastPulledAt: string; // heredado: el cursor real es `cursors`, uno por tabla
   lastPushedAt: string;
+  /** Último synced_at bajado de cada tabla. Si falta, se vuelve a bajar todo una vez. */
+  cursors?: Record<string, string>;
+  /** Cuenta a la que pertenecen los datos de este dispositivo. */
+  userId?: string;
+  /** Sube con cada importación: obliga a resubir todo en la próxima sincronización. */
+  repush?: number;
 }

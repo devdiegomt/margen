@@ -6,8 +6,14 @@
 //   npx supabase secrets set GROQ_API_KEY=gsk_... --project-ref TU_REF
 //   npx supabase secrets set GROQ_MODEL=openai/gpt-oss-120b --project-ref TU_REF
 //
+//   npx supabase secrets set RECOMMEND_DAILY_LIMIT=10 --project-ref TU_REF   (opcional)
+//
+// Requiere la migración 2026-12-30-sync-cuenta-cuota.sql.
+//
 // El modelo va en un secreto a propósito: Groq retira modelos cada tantos meses
 // (llama-3.3-70b-versatile murió así). Cambiarlo no requiere redesplegar.
+
+import { createClient } from 'jsr:@supabase/supabase-js@2';
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -15,6 +21,35 @@ const corsHeaders = {
 };
 
 const DEFAULT_MODEL = 'openai/gpt-oss-120b';
+const DEFAULT_DAILY_LIMIT = 10;
+/** Un perfil real (60 libros y 12 tags) cabe de sobra. */
+const MAX_PROFILE_CHARS = 20_000;
+
+/** Error cuyo mensaje sí se le puede mostrar al usuario. */
+class UserError extends Error {
+  constructor(readonly status: number, message: string) {
+    super(message);
+  }
+}
+
+/** Exige una sesión real (la clave pública no basta) y descuenta de la cuota diaria. */
+async function checkQuota(req: Request) {
+  const admin = createClient(
+    Deno.env.get('SUPABASE_URL')!,
+    Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!
+  );
+  const token = (req.headers.get('Authorization') ?? '').replace(/^Bearer /i, '');
+  const { data } = await admin.auth.getUser(token);
+  if (!data.user) throw new UserError(401, 'Inicia sesión para pedir recomendaciones.');
+
+  const limit = Number(Deno.env.get('RECOMMEND_DAILY_LIMIT')) || DEFAULT_DAILY_LIMIT;
+  const { data: allowed, error } = await admin.rpc('consume_recommendation', {
+    p_user: data.user.id,
+    p_limit: limit,
+  });
+  if (error) throw new Error(`No se pudo revisar la cuota: ${error.message}`);
+  if (!allowed) throw new UserError(429, 'Llegaste al límite de recomendaciones de hoy. Vuelve mañana.');
+}
 
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') {
@@ -23,8 +58,13 @@ Deno.serve(async (req) => {
 
   try {
     const { profile } = await req.json();
+    const profileJson = JSON.stringify(profile ?? null);
+    if (profileJson.length > MAX_PROFILE_CHARS) throw new UserError(413, 'El perfil es demasiado grande.');
+
     const apiKey = Deno.env.get('GROQ_API_KEY');
     if (!apiKey) throw new Error('GROQ_API_KEY no está configurada');
+
+    await checkQuota(req);
 
     const model = Deno.env.get('GROQ_MODEL') ?? DEFAULT_MODEL;
 
@@ -48,7 +88,7 @@ Responde SOLO con JSON válido, sin markdown ni texto extra, con esta forma:
         response_format: { type: 'json_object' },
         messages: [
           { role: 'system', content: system },
-          { role: 'user', content: JSON.stringify(profile) },
+          { role: 'user', content: profileJson },
         ],
       }),
     });
@@ -75,9 +115,14 @@ Responde SOLO con JSON válido, sin markdown ni texto extra, con esta forma:
       headers: { ...corsHeaders, 'Content-Type': 'application/json' },
     });
   } catch (err) {
+    // El detalle técnico va al registro, no al usuario
+    if (!(err instanceof UserError)) console.error('recommend falló', err);
+    const [status, message] = err instanceof UserError
+      ? [err.status, err.message]
+      : [500, 'No se pudieron obtener recomendaciones. Intenta de nuevo.'];
     return new Response(
-      JSON.stringify({ error: err instanceof Error ? err.message : 'Error inesperado' }),
-      { status: 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+      JSON.stringify({ error: message }),
+      { status, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
     );
   }
 });

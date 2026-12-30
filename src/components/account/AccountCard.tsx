@@ -1,7 +1,9 @@
 import { useEffect, useState } from 'react';
 import type { Session as AuthSession } from '@supabase/supabase-js';
 import { supabase } from '../../lib/supabase';
-import { syncNow } from '../../lib/sync';
+import { AccountMismatchError, clearLocalData, syncNow } from '../../lib/sync';
+import { ConfirmDialog } from '../ui/ConfirmDialog';
+import { DeleteAccount } from './DeleteAccount';
 
 type Status =
   | { kind: 'idle' }
@@ -14,6 +16,7 @@ export function AccountCard() {
   const [email, setEmail] = useState('');
   const [code, setCode] = useState('');
   const [codeSent, setCodeSent] = useState(false);
+  const [otherAccount, setOtherAccount] = useState(false);
   const [status, setStatus] = useState<Status>({ kind: 'idle' });
 
   useEffect(() => {
@@ -75,6 +78,7 @@ export function AccountCard() {
         text: `Sincronizado: ${r.pushed} subidas, ${r.pulled} bajadas · ${new Date().toLocaleTimeString('es-CO')}`,
       });
     } catch (err) {
+      if (err instanceof AccountMismatchError) setOtherAccount(true);
       setStatus({ kind: 'error', text: err instanceof Error ? err.message : 'Error al sincronizar.' });
     }
   };
@@ -138,6 +142,11 @@ export function AccountCard() {
               Sincronizar ahora
             </button>
             <button className="btn btn--ghost" onClick={signOut}>Cerrar sesión</button>
+            <DeleteAccount
+              client={sb}
+              onDone={() => setStatus({ kind: 'ok', text: 'Tu cuenta fue eliminada. Tus notas siguen en este dispositivo.' })}
+              onError={text => setStatus({ kind: 'error', text })}
+            />
           </div>
         </>
       )}
@@ -147,6 +156,19 @@ export function AccountCard() {
           {status.text}
         </p>
       )}
+
+      <ConfirmDialog
+        open={otherAccount}
+        title="Este dispositivo tiene notas de otra cuenta"
+        description="Para usar esta cuenta hay que vaciar primero el dispositivo. Lo que ya estaba sincronizado sigue en la otra cuenta; lo que no, se pierde. Si tienes dudas, cancela y descarga antes un respaldo."
+        confirmLabel="Vaciar y continuar"
+        onCancel={() => setOtherAccount(false)}
+        onConfirm={async () => {
+          setOtherAccount(false);
+          await clearLocalData();
+          await runSync();
+        }}
+      />
     </div>
   );
 }

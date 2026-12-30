@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { getRecommendations, type Recommendation } from '../../lib/recommend';
+import { BuyLink } from './BuyLink';
 import { useBooks } from '../../hooks/useBooks';
 
 export function RecommendCard() {
@@ -71,6 +72,7 @@ export function RecommendCard() {
                 >
                   {added.has(r.title) ? 'En la fila ✓' : '+ A la fila'}
                 </button>
+                <BuyLink title={r.title} author={r.author} />
               </div>
             </li>
           ))}

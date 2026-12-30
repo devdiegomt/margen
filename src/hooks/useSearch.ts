@@ -1,9 +1,10 @@
 import { useLiveQuery } from 'dexie-react-hooks';
 import { db } from '../db/db';
+import { fold } from '../lib/text';
 
 export function useSearch(query: string, tag: string) {
   const results = useLiveQuery(async () => {
-    const q = query.trim().toLowerCase();
+    const q = fold(query.trim());
     if (!q && !tag) return [];
 
     // Nota: no usamos el índice multi-entry para filtrar por tag.
@@ -17,14 +18,21 @@ export function useSearch(query: string, tag: string) {
 
     if (q) {
       collection = collection.filter(
-        n =>
-          n.content.toLowerCase().includes(q) ||
-          (n.quote ?? '').toLowerCase().includes(q)
+        n => fold(n.content).includes(q) || fold(n.quote ?? '').includes(q)
       );
     }
 
     const notes = await collection.toArray();
     return notes.sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+  }, [query, tag]);
+
+  // Libros por título o autor. Con un tag activo no aplican: los tags son de las notas.
+  const books = useLiveQuery(async () => {
+    const q = fold(query.trim());
+    if (!q || tag) return [];
+    return db.books
+      .filter(b => !b.deletedAt && (fold(b.title).includes(q) || fold(b.author ?? '').includes(q)))
+      .sortBy('title');
   }, [query, tag]);
 
   const allTags = useLiveQuery(async () => {
@@ -41,5 +49,5 @@ export function useSearch(query: string, tag: string) {
     }
   }, []);
 
-  return { results, allTags };
+  return { results, books, allTags };
 }

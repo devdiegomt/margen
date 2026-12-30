@@ -21,7 +21,10 @@ export function Data() {
       const counts = await importJSON(raw);
       setMessage({
         kind: 'ok',
-        text: `Importado: ${counts.books} libros, ${counts.notes} notas, ${counts.pendings} pendientes.`,
+        text:
+          counts.books + counts.notes + counts.pendings === 0
+            ? 'Este dispositivo ya tenía todo lo del respaldo.'
+            : `Importado: ${counts.books} libros, ${counts.notes} notas, ${counts.pendings} pendientes.`,
       });
     } catch (err) {
       setMessage({ kind: 'error', text: err instanceof Error ? err.message : 'No se pudo importar el archivo.' });
@@ -79,8 +82,8 @@ export function Data() {
             />
           </div>
           <p className="data-card__hint">
-            Al importar se combina con lo que ya tienes: actualiza lo existente y agrega lo
-            nuevo. No borra nada.
+            Al importar se combina con lo que ya tienes: agrega lo que falta, recupera lo que
+            borraste y, si algo está repetido, conserva la versión más reciente. No borra nada.
           </p>
           {message && (
             <p className={`data-card__msg data-card__msg--${message.kind}`}>{message.text}</p>

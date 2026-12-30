@@ -5,6 +5,7 @@ import { useNotes } from '../hooks/useNotes';
 import { NoteEditor } from '../components/notes/NoteEditor';
 import { NoteList } from '../components/notes/NoteList';
 import { bookToMarkdown, download } from '../lib/exporter';
+import { BuyLink } from '../components/books/BuyLink';
 import { Rating } from '../components/books/Rating';
 import { BookEditForm } from '../components/books/BookEditForm';
 import { ConfirmDialog } from '../components/ui/ConfirmDialog';
@@ -78,6 +79,7 @@ export function BookDetail() {
               onChange={r => updateBook(book.id, { rating: r || undefined })}
             />
             <StatusPicker value={book.status} onChange={next => setStatus(book, next)} />
+            {book.status === 'pendiente' && <BuyLink title={book.title} author={book.author} />}
           </div>
           <div className="book-header__actions">
             <button className="btn btn--outline" onClick={() => setEditing(true)}>

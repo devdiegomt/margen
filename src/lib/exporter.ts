@@ -1,5 +1,6 @@
-import { db } from '../db/db';
-import type { Book, Note } from '../db/types';
+import type { Table } from 'dexie';
+import { db, now } from '../db/db';
+import type { Book, Note, Pending, Session } from '../db/types';
 
 const TYPE_LABEL: Record<string, string> = { idea: 'Idea', cita: 'Cita', reflexion: 'Reflexión' };
 
@@ -86,10 +87,30 @@ export async function exportJSON(): Promise<{ filename: string; content: string 
   return { filename: `margen-respaldo-${date}.json`, content: JSON.stringify(backup, null, 2) };
 }
 
+type Row = { id: string; updatedAt?: string; deletedAt?: string };
+
 /**
- * Importa un respaldo. Estrategia merge (bulkPut): los IDs existentes se
- * actualizan, los nuevos se agregan, y nada se borra.
+ * Combina filas del respaldo con las locales:
+ * - lo que falta se agrega; de lo repetido queda la versión más reciente
+ * - lo borrado aquí se recupera si el respaldo lo tiene vivo, con fecha de ahora
+ *   para que gane al borrado también en la nube
+ * - un borrado del respaldo nunca elimina algo vivo
  */
+async function mergeRows<T extends Row>(table: Table<T, string>, rows: T[]): Promise<number> {
+  const locals = await table.bulkGet(rows.map(r => r.id));
+  const accepted: T[] = [];
+  rows.forEach((row, i) => {
+    const local = locals[i];
+    if (!local) accepted.push(row);
+    else if (row.deletedAt) return;
+    else if (local.deletedAt) accepted.push({ ...row, updatedAt: now() });
+    else if (Date.parse(row.updatedAt ?? '') > Date.parse(local.updatedAt ?? '')) accepted.push(row);
+  });
+  await table.bulkPut(accepted);
+  return accepted.filter(r => !r.deletedAt).length;
+}
+
+/** Importa un respaldo combinándolo con lo que hay. Devuelve cuánto cambió. */
 export async function importJSON(raw: string): Promise<{ books: number; notes: number; pendings: number }> {
   let data: BackupFile;
   try {
@@ -100,11 +121,21 @@ export async function importJSON(raw: string): Promise<{ books: number; notes: n
   if (data.app !== 'margen' || !Array.isArray(data.books) || !Array.isArray(data.notes)) {
     throw new Error('El archivo no parece un respaldo de Margen.');
   }
-  await db.transaction('rw', db.books, db.notes, db.pendings, db.sessions, async () => {
-    await db.books.bulkPut(data.books);
-    await db.notes.bulkPut(data.notes);
-    await db.pendings.bulkPut((data.pendings ?? []) as never[]);
-    await db.sessions.bulkPut((data.sessions ?? []) as never[]);
+  return db.transaction('rw', [db.books, db.notes, db.pendings, db.sessions, db.meta], async () => {
+    const books = await mergeRows(db.books, data.books);
+    const notes = await mergeRows(db.notes, data.notes);
+    const pendings = await mergeRows(db.pendings, (data.pendings ?? []) as Pending[]);
+    await mergeRows(db.sessions, (data.sessions ?? []) as Session[]);
+
+    // Lo importado conserva fechas anteriores al último push: hay que resubir todo.
+    const meta = await db.meta.get('sync');
+    if (meta) {
+      await db.meta.put({
+        ...meta,
+        lastPushedAt: '1970-01-01T00:00:00.000Z',
+        repush: (meta.repush ?? 0) + 1,
+      });
+    }
+    return { books, notes, pendings };
   });
-  return { books: data.books.length, notes: data.notes.length, pendings: (data.pendings ?? []).length };
 }

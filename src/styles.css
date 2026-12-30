@@ -745,6 +745,9 @@ textarea { resize: vertical; width: 100%; }
   font-style: italic;
 }
 .rec__add { padding: 7px 14px; font-size: 13px; }
+.buy { margin: 10px 0 0; font-size: 13px; }
+.buy a { color: var(--tinta); font-weight: 600; }
+.buy__note { display: block; margin-top: 2px; font-size: 12px; color: var(--ink-soft); }
 
 /* ============ Detalle del libro ============ */
 .book-header {
@@ -1036,6 +1039,7 @@ textarea { resize: vertical; width: 100%; }
   margin-bottom: 14px;
   font-family: var(--font-serif);
 }
+.note-list + .note-list { margin-top: 14px; }
 .search-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 22px; }
 .search-result {
   display: block;

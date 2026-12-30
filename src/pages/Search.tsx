@@ -11,7 +11,7 @@ export function Search() {
   const [params, setParams] = useSearchParams();
   const query = params.get('q') ?? '';
   const tag = params.get('tag') ?? '';
-  const { results, allTags } = useSearch(query, tag);
+  const { results, books: foundBooks, allTags } = useSearch(query, tag);
   const { books } = useBooks();
 
   const bookTitle = (id: string) => books?.find(b => b.id === id)?.title ?? 'Libro eliminado';
@@ -35,8 +35,8 @@ export function Search() {
         className="search-input"
         value={query}
         onChange={e => update({ q: e.target.value })}
-        placeholder="Busca en tus notas y citas…"
-        aria-label="Buscar en notas"
+        placeholder="Busca en tus libros, notas y citas…"
+        aria-label="Buscar en libros y notas"
       />
 
       {allTags && allTags.length > 0 && (
@@ -56,12 +56,23 @@ export function Search() {
       {!query && !tag && (
         <EmptyState
           title="Busca entre todo lo que has leído"
-          hint="Escribe una palabra o toca un tag. La búsqueda cubre tus notas y las citas textuales."
+          hint="Escribe una palabra o toca un tag. La búsqueda cubre títulos, autores, notas y citas."
         />
       )}
 
-      {(query || tag) && results && results.length === 0 && (
+      {(query || tag) && results?.length === 0 && foundBooks?.length === 0 && (
         <EmptyState title="Sin resultados" hint="Prueba con otra palabra o revisa el tag activo." />
+      )}
+
+      {foundBooks && foundBooks.length > 0 && (
+        <div className="note-list">
+          {foundBooks.map(b => (
+            <Link key={b.id} to={`/libro/${b.id}`} className="search-result">
+              <span className="search-result__book">{b.title}</span>
+              {b.author && <p className="search-result__content">{b.author}</p>}
+            </Link>
+          ))}
+        </div>
       )}
 
       {results && results.length > 0 && (
