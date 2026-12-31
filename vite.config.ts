@@ -1,10 +1,12 @@
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import { VitePWA } from 'vite-plugin-pwa';
+import { ocrAssets } from './ocr-assets';
 
 export default defineConfig({
   plugins: [
     react(),
+    ocrAssets(),
     VitePWA({
       // injectManifest = service worker propio (necesario para manejar push)
       strategies: 'injectManifest',
@@ -29,6 +31,7 @@ export default defineConfig({
       },
       injectManifest: {
         globPatterns: ['**/*.{js,css,html,png,svg}'],
+        globIgnores: ['ocr/**'], // pesa varios MB: solo lo descarga quien escanea
       },
     }),
   ],

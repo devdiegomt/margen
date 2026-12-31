@@ -40,6 +40,18 @@ registerRoute(
   })
 );
 
+// ---- Lector de texto: cache-first, para escanear sin conexión tras el primer uso ----
+registerRoute(
+  ({ url }) => url.origin === self.location.origin && url.pathname.startsWith('/ocr/'),
+  new CacheFirst({
+    cacheName: 'ocr',
+    plugins: [
+      new CacheableResponsePlugin({ statuses: [200] }),
+      new ExpirationPlugin({ maxEntries: 4 }), // las versiones viejas se van solas
+    ],
+  })
+);
+
 // ---- Push: la cita del día ----
 interface QuotePayload {
   title?: string;

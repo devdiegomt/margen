@@ -866,12 +866,46 @@ textarea { resize: vertical; width: 100%; }
 .editor__type.is-active { background: var(--ink); border-color: var(--ink); color: var(--paper); }
 .editor textarea { border: none; padding: 4px 2px; }
 .editor textarea:focus-visible { outline: none; }
+.scan-entry { display: flex; flex-wrap: wrap; gap: 6px; }
+.scan-entry .btn { display: inline-flex; align-items: center; gap: 7px; }
+
+.scan__stage { display: grid; place-items: center; min-height: 160px; margin-bottom: 12px; }
+.scan__frame { position: relative; overflow: hidden; border-radius: 6px; touch-action: none; }
+.scan__frame canvas { display: block; max-width: 100%; max-height: 56vh; }
+.scan__crop {
+  position: absolute;
+  border: 2px solid var(--marker);
+  box-shadow: 0 0 0 9999px rgba(20, 24, 32, 0.55);
+  cursor: move;
+  touch-action: none;
+}
+/* El punto es pequeño, pero el área táctil mide 44 px */
+.scan__corner {
+  position: absolute;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: none;
+  background: radial-gradient(circle, #ffe977 0 8px, #1e2430 8.5px 10px, transparent 10.5px);
+  touch-action: none;
+}
+.scan__corner--nw { left: -23px; top: -23px; cursor: nwse-resize; }
+.scan__corner--ne { right: -23px; top: -23px; cursor: nesw-resize; }
+.scan__corner--sw { left: -23px; bottom: -23px; cursor: nesw-resize; }
+.scan__corner--se { right: -23px; bottom: -23px; cursor: nwse-resize; }
+.scan__msg { margin: 0 0 14px; font-size: 13px; color: var(--ink-soft); }
+.scan__msg--error { color: var(--danger); }
+.scan__rotate { margin-right: auto; }
+
 .editor__quote {
   font-family: var(--font-serif);
   font-style: italic;
   font-size: 16px;
+  line-height: 1.6; /* igual al alto del resaltado, para que siga cada renglón */
   background: linear-gradient(transparent 20%, var(--marker) 20%, var(--marker) 88%, transparent 88%);
   background-size: 100% 1.6em;
+  background-position: 0 4px;
+  background-attachment: local;
 }
 .editor__footer {
   display: flex;
@@ -1619,6 +1653,8 @@ textarea { resize: vertical; width: 100%; }
     transparent 90%
   );
   background-size: 100% 1.6em;
+  background-position: 0 4px;
+  background-attachment: local;
 }
 
 /* Las portadas de Open Library son claras: bajarles un punto el brillo

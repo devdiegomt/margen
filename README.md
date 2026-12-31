@@ -18,6 +18,7 @@ conexión y sin cuenta; la sincronización y la IA son capas opcionales encima.
 | | |
 |---|---|
 | **Notas con tipo** | Cada nota es una *idea*, una *cita* textual o una *reflexión*, y se renderiza distinto según su naturaleza. Soporta Markdown y etiquetas. |
+| **Escaneo de citas** | Una foto de la página se convierte en texto dentro del dispositivo (Tesseract): la imagen no se sube, y tras el primer uso funciona sin conexión. |
 | **Metadata automática** | Al escribir el título, autocompleta portada, autor y año desde Open Library. |
 | **Cita del día** | Cada día resurge uno de tus subrayados, elegido de forma determinista para que sea el mismo en todos tus dispositivos. Opcionalmente llega como notificación push. |
 | **Compartir como imagen** | Cualquier nota se convierte en una imagen 1080×1350 con la identidad visual de la app, lista para redes. |
@@ -46,7 +47,7 @@ Supabase, todo funciona igual.
 
 ### Stack
 
-React · TypeScript · Vite · Dexie/IndexedDB · vite-plugin-pwa (Workbox) · Supabase
+React · TypeScript · Vite · Dexie/IndexedDB · vite-plugin-pwa (Workbox) · Tesseract.js · Supabase
 (Postgres, Auth, Edge Functions) · Groq (`llama-3.3-70b-versatile`) · Open Library · Vercel
 
 ### Estructura

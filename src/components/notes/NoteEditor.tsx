@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import type { NoteType } from '../../db/types';
+import { ScanButton } from './ScanButton';
 import { TagInput } from '../ui/TagInput';
 import { parseTags } from '../../lib/tags';
 
@@ -54,13 +55,19 @@ export function NoteEditor({ onSubmit }: Props) {
       </div>
 
       {type === 'cita' && (
-        <textarea
-          className="editor__quote"
-          value={quote}
-          onChange={e => setQuote(e.target.value)}
-          placeholder="Copia aquí el pasaje del libro…"
-          rows={3}
-        />
+        <>
+          <ScanButton
+            // se agrega al final: un pasaje puede seguir en la página siguiente
+            onText={text => setQuote(prev => (prev.trim() ? `${prev.trimEnd()} ${text}` : text))}
+          />
+          <textarea
+            className="editor__quote"
+            value={quote}
+            onChange={e => setQuote(e.target.value)}
+            placeholder="Escanea el pasaje o escríbelo aquí…"
+            rows={quote.length > 160 ? 8 : 3}
+          />
+        </>
       )}
 
       <textarea
