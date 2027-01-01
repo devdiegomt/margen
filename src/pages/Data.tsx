@@ -1,5 +1,7 @@
-import { useRef, useState } from 'react';
-import { exportJSON, importJSON, download } from '../lib/exporter';
+import { useEffect, useRef, useState } from 'react';
+import { useLocation } from 'react-router-dom';
+import { importJSON } from '../lib/exporter';
+import { downloadBackup } from '../lib/protection';
 import { AccountCard } from '../components/account/AccountCard';
 import { NotificationsCard } from '../components/account/NotificationsCard';
 import { FeedbackCard } from '../components/ui/FeedbackCard';
@@ -7,11 +9,17 @@ import { ThemeCard } from '../components/ui/ThemeCard';
 
 export function Data() {
   const fileRef = useRef<HTMLInputElement>(null);
+  const accountRef = useRef<HTMLElement>(null);
+  const focus = (useLocation().state as { focus?: string } | null)?.focus;
   const [message, setMessage] = useState<{ kind: 'ok' | 'error'; text: string } | null>(null);
 
+  // Quien llega desde el aviso de la biblioteca va directo a la cuenta
+  useEffect(() => {
+    if (focus === 'cuenta') accountRef.current?.scrollIntoView();
+  }, [focus]);
+
   const handleExport = async () => {
-    const { filename, content } = await exportJSON();
-    download(filename, content, 'application/json');
+    await downloadBackup();
     setMessage({ kind: 'ok', text: 'Respaldo descargado. Guárdalo donde no lo pierdas.' });
   };
 
@@ -44,7 +52,7 @@ export function Data() {
   <ThemeCard />
 </section>
 
-      <section className="settings">
+      <section className="settings settings--anchor" ref={accountRef}>
         <h2 className="settings__title">Cuenta y sincronización</h2>
         <AccountCard />
       </section>
