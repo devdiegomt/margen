@@ -16,7 +16,8 @@ export function download(filename: string, content: string, mime: string) {
   a.href = url;
   a.download = filename;
   a.click();
-  URL.revokeObjectURL(url);
+  // Con margen: algunos navegadores empiezan a leer el archivo después del clic
+  window.setTimeout(() => URL.revokeObjectURL(url), 60_000);
 }
 
 const slug = (s: string) =>

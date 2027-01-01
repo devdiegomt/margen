@@ -1145,6 +1145,9 @@ textarea { resize: vertical; width: 100%; }
 .data-card p { margin: 0 0 12px; color: var(--ink-soft); font-size: 14px; max-width: 60ch; }
 .data-card__actions { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
 .data-card__hint { font-size: 13px; }
+.protect { border-left: 4px solid var(--tinta); margin-bottom: 28px; }
+.protect .data-card__actions { margin-bottom: 0; }
+.settings--anchor { scroll-margin-top: 80px; }
 .data-card__msg { font-size: 14px; font-weight: 500; }
 .data-card__msg--ok { color: #2e7d4f; }
 .data-card__msg--error { color: var(--danger); }

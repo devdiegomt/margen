@@ -7,6 +7,7 @@ import { BookShelf } from '../components/books/BookShelf';
 import { PendingPreview } from '../components/pendings/PendingPreview';
 import { DailyQuote } from '../components/notes/DailyQuote';
 import { Onboarding } from '../components/onboarding/Onboarding';
+import { ProtectNotice } from '../components/account/ProtectNotice';
 import { RecommendCard } from '../components/books/RecommendCard';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { db } from '../db/db';
@@ -48,6 +49,7 @@ export function Library() {
         </button>
       </div>
 
+      <ProtectNotice />
       <Onboarding />
 
       {showForm && (

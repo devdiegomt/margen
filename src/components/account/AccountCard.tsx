@@ -96,7 +96,8 @@ export function AccountCard() {
         <>
           <p>
             Inicia sesión con tu correo para sincronizar tus notas entre dispositivos. Sin
-            contraseñas: te enviamos un código de un solo uso.
+            contraseñas: te enviamos un código de un solo uso. Si es tu primera vez, la cuenta
+            se crea sola.
           </p>
           <div className="data-card__actions">
             <input
